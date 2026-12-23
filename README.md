@@ -7,7 +7,9 @@ PlatePlan helps individuals cook with the food they already have. It tracks pant
 For a summary against the evaluation criteria, see the [project description](docs/project-description.md).
 
 ![Week planner](docs/screenshots/planner.png)
+## Live demo
 
+**[Open PlatePlan](https://plateplan-w54v.onrender.com/)**
 ## Features
 
 - **Accounts:** register, log in, stay logged in after a reload, log out. Each user sees only their own data.
