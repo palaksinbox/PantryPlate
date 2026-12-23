@@ -2,6 +2,10 @@
 
 PlatePlan helps individuals cook with the food they already have. It tracks pantry stock and expiry dates, ranks recipes by what is available and expiring soon, and turns a weekly plan into a list of only what is missing.
 
+## Live demo
+
+**[Open PlatePlan](https://plateplan-w54v.onrender.com/)**
+
 **Plan what you eat, use what you have, buy only what's missing.**
 
 For a summary against the evaluation criteria, see the [project description](docs/project-description.md).
