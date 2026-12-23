@@ -42,5 +42,3 @@ export const INGREDIENTS = [
   { key: 'tofu', name: 'Tofu', unit: 'piece' },
   { key: 'broccoli', name: 'Broccoli', unit: 'piece' },
 ];
-
-export const ingredientByKey = new Map(INGREDIENTS.map((ingredient) => [ingredient.key, ingredient]));

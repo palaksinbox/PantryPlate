@@ -6,6 +6,9 @@ import { errorHandler, notFound } from './middleware/errors.js';
 import { requireAuth } from './middleware/require-auth.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { createPantryRouter } from './modules/pantry/pantry.routes.js';
+import { createPlannerRouter } from './modules/planner/planner.routes.js';
+import { createRecipeRouter } from './modules/recipes/recipe.routes.js';
+import { createShoppingRouter } from './modules/shopping/shopping.routes.js';
 
 /** Builds the app without starting it, so tests can use it directly. */
 export function createApp({ jwtSecret, isProduction = false }) {
@@ -20,7 +23,13 @@ export function createApp({ jwtSecret, isProduction = false }) {
     res.status(healthy ? 200 : 503).json({ status: healthy ? 'ok' : 'database unavailable' });
   });
   app.use('/api/v1/auth', createAuthRouter({ jwtSecret, isProduction }));
-  app.use('/api/v1/pantry', requireAuth(jwtSecret), createPantryRouter());
+
+  // Everything below needs a login. Each router reads the user from the session only.
+  const auth = requireAuth(jwtSecret);
+  app.use('/api/v1/pantry', auth, createPantryRouter());
+  app.use('/api/v1/recipes', auth, createRecipeRouter());
+  app.use('/api/v1/meal-plans', auth, createPlannerRouter());
+  app.use('/api/v1/shopping-lists', auth, createShoppingRouter());
 
   app.use(notFound);
   app.use(errorHandler);

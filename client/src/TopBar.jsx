@@ -28,6 +28,9 @@ export function TopBar() {
         <nav aria-label="Main">
           <NavLink to="/" end>Home</NavLink>
           <NavLink to="/pantry">Pantry</NavLink>
+          <NavLink to="/recipes">Recipes</NavLink>
+          <NavLink to="/planner">Planner</NavLink>
+          <NavLink to="/shopping">Shopping</NavLink>
           <Button variant="quiet" busy={busy} busyLabel="Logging out…" onClick={handleLogout}>
             Log out
           </Button>

@@ -1,8 +1,13 @@
+import * as ingredientService from './ingredient.service.js';
 import * as pantryService from './pantry.service.js';
 
 export const createPantryController = () => ({
-  ingredients(req, res) {
-    res.json({ ingredients: pantryService.listIngredients() });
+  async ingredients(req, res) {
+    res.json({ ingredients: await ingredientService.listIngredients(req.userId) });
+  },
+
+  async addIngredient(req, res) {
+    res.status(201).json({ ingredient: await ingredientService.addIngredient(req.userId, req.body) });
   },
 
   async list(req, res) {

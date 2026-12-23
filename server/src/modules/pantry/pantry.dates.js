@@ -11,7 +11,8 @@ export function isValidExpiryDate(value) {
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }
 
-function kolkataDate(value) {
+/** The calendar day in India. Using UTC would be a day behind until 5:30 am. */
+export function kolkataDate(value = new Date()) {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Kolkata',
     year: 'numeric',
@@ -35,4 +36,9 @@ export function expiryStatus(expiryDate, now = new Date()) {
   expiryUtc.setUTCHours(0, 0, 0, 0);
   expiryUtc.setUTCFullYear(expiryYear, expiryMonth - 1, expiryDay);
   return expiryUtc.getTime() - todayUtc.getTime() <= 3 * DAY_MS ? 'expiring-soon' : 'fine';
+}
+
+/** Weeks are identified by their Monday. */
+export function isMonday(value) {
+  return value !== null && isValidExpiryDate(value) && new Date(`${value}T00:00:00Z`).getUTCDay() === 1;
 }

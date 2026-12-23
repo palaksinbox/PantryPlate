@@ -4,6 +4,9 @@ import HomePage from './HomePage.jsx';
 import { TopBar } from './TopBar.jsx';
 import AuthPage from './features/auth/AuthPage.jsx';
 import PantryPage from './features/pantry/PantryPage.jsx';
+import PlannerPage from './features/planner/PlannerPage.jsx';
+import RecipesPage from './features/recipes/RecipesPage.jsx';
+import ShoppingPage from './features/shopping/ShoppingPage.jsx';
 import { useAuth } from './features/auth/auth-context.js';
 
 export default function App() {
@@ -36,6 +39,9 @@ export default function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/pantry" element={<PantryPage />} />
+        <Route path="/recipes" element={<RecipesPage />} />
+        <Route path="/planner" element={<PlannerPage />} />
+        <Route path="/shopping" element={<ShoppingPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '../../components/Button.jsx';
 import { Field } from '../../components/Field.jsx';
 import { FormError } from '../../components/FormError.jsx';
+import { SelectField } from '../../components/SelectField.jsx';
 import {
   addPantryEntry,
   deletePantryEntry,
@@ -9,6 +10,7 @@ import {
   getIngredients,
   getPantryEntries,
 } from './pantry-api.js';
+import { IngredientForm } from './IngredientForm.jsx';
 
 const unitsFor = (unit) => (unit === 'g' ? ['g', 'kg'] : unit === 'ml' ? ['ml', 'l'] : ['piece']);
 const STATUS_LABELS = {
@@ -96,6 +98,13 @@ export default function PantryPage() {
     }
   }
 
+  function handleIngredientAdded(ingredient) {
+    setIngredients((current) => [...current, ingredient].sort((a, b) => a.name.localeCompare(b.name)));
+    if (editingId) return;
+    setIngredientKey(ingredient.key);
+    setUnit(ingredient.unit);
+  }
+
   async function handleDelete(entry) {
     setBusy(true);
     setError('');
@@ -128,9 +137,7 @@ export default function PantryPage() {
         <h2 id="pantry-form-title">{editingId ? 'Edit pantry item' : 'Add to your pantry'}</h2>
         <form className="pantry-form" onSubmit={handleSubmit}>
           {!editingId && (
-            <label className="pantry-control">
-              <span>Ingredient</span>
-              <select
+            <SelectField label="Ingredient"
                 value={ingredientKey}
                 onChange={(event) => {
                   const key = event.target.value;
@@ -143,8 +150,7 @@ export default function PantryPage() {
                 {ingredients.map((ingredient) => (
                   <option key={ingredient.key} value={ingredient.key}>{ingredient.name}</option>
                 ))}
-              </select>
-            </label>
+              </SelectField>
           )}
           <Field
             label={`Quantity${selectedIngredient ? ` (${selectedIngredient.unit})` : ''}`}
@@ -155,12 +161,9 @@ export default function PantryPage() {
             value={quantity}
             onChange={(event) => setQuantity(event.target.value)}
           />
-          <label className="pantry-control">
-            <span>Input unit</span>
-            <select value={unit || availableUnits[0] || ''} onChange={(event) => setUnit(event.target.value)} required>
+          <SelectField label="Input unit" value={unit || availableUnits[0] || ''} onChange={(event) => setUnit(event.target.value)} required>
               {availableUnits.map((option) => <option key={option} value={option}>{option}</option>)}
-            </select>
-          </label>
+            </SelectField>
           <Field
             label="Expiry date"
             type="date"
@@ -175,6 +178,7 @@ export default function PantryPage() {
           </div>
         </form>
       </section>
+      <IngredientForm onAdded={handleIngredientAdded} />
 
       <section aria-labelledby="pantry-items-title">
         <h2 id="pantry-items-title">Pantry items</h2>

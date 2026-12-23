@@ -4,7 +4,7 @@ const pantryEntrySchema = new mongoose.Schema(
   {
     userId: { type: mongoose.Schema.Types.ObjectId, required: true },
     ingredientKey: { type: String, required: true },
-    quantity: { type: Number, required: true, min: 0.5 },
+    quantity: { type: Number, required: true, min: 0 },
     expiryDate: { type: String, default: null },
   },
   { timestamps: true },
