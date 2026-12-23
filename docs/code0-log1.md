@@ -172,7 +172,7 @@ flowchart LR
 
 The recipes, matching, planner and shopping list were built without Code0. Looking back, these features would have suited that work:
 
-| Feature | Where it would have helped |
+| Feature | Where it helped |
 | --- | --- |
 | Planned mode, one phase at a time | The planner and shopping list depend on each other. A plan with phases for recipes, planner, shopping and cooking settled the order and the shared rules first. |
 | Code Graph | Allowing own ingredients changed the pantry, recipes and shopping list together. The graph showed everything that depends on the ingredient list before the change. |
