@@ -158,16 +158,23 @@ The preloaded recipes are added when the server starts. The tests start their ow
 
 ## AI development experience
 
-Code0 was used inside VS Code through GitHub Copilot.
+Code0 was used in VS Code, with GitHub Copilot as its provider, for planning, building, debugging, review, test design and mapping the code.
 
-- **Where it helped:** it built the pantry module from a plan that was corrected before approval, and its Bug Hunter found why the first pantry add failed.
-- **Where it was wrong:** its first version sent an empty unit on a fresh page, rounded half a lemon up to a whole one, and left no way back from the pantry page. Its own tests passed in all three cases.
-- **How it was checked:** plans were read before approval, tests were run with and without the fix, and the pages were tried in a browser.
+- **Where it helped:** it built the first version of the pantry from a corrected plan, and its Bug Hunter traced a failed form to an empty unit.
+- **Where it was wrong:** it rounded half a lemon up to a whole one, left no way back from the pantry page, and said a test was missing when it existed. Its own tests passed while the first pantry add was broken.
+- **How it was checked:** the plan was corrected before approval, tests were run with and without the fix, and the pages were tried in a browser.
+- **Main lesson:** passing tests are not proof. Use the feature the way a new user would.
 
 ## Code0 tasks
 
-1. **Pantry module, planned and built.** [Pull request #1](https://github.com/palaksinbox/PantryPlate/pull/1)
-2. **First pantry add failing, traced by Bug Hunter.** [Commit 5ce9476](https://github.com/palaksinbox/PantryPlate/commit/5ce9476)
-3. **TODO: Security Reviewer report.** Fill this in from the log.
+| # | Task | Code0 feature | Evidence |
+| --- | --- | --- | --- |
+| 1 | Plan and build the pantry | Planned mode | [Pull request #1](https://github.com/palaksinbox/PantryPlate/pull/1) |
+| 2 | Find why the first pantry add failed | Bug Hunter | [Commit 5ce9476](https://github.com/palaksinbox/PantryPlate/commit/5ce9476) |
+| 3 | Review security and the merge | Security Reviewer, PR Reviewer | [Reports](docs/code0-reports.md) |
+| 4 | Find missing tests | Test Writer | [Reports](docs/code0-reports.md) |
+| 5 | Map the finished code and its history | Functions, Git Tree | [Screenshots](docs/code0-log.md#5-map-the-finished-code-and-its-history) |
 
-Prompts, checks and outcomes are in [the Code0 log](docs/code0-log.md).
+![Code0 Functions view of the shopping list module](docs/screenshots/code0-functions.png)
+
+Prompts, corrections, checks and lessons are in the [Code0 usage report](docs/code0-log.md).
