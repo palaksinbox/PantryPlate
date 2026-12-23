@@ -9,7 +9,8 @@ export const JWT_SECRET = 'test-secret-that-is-at-least-32-chars';
 export function useTestDb() {
   let mongo;
   beforeAll(async () => {
-    mongo = await MongoMemoryServer.create();
+    //mongo = await MongoMemoryServer.create();
+    mongo = await MongoMemoryServer.create({ instance: { launchTimeout: 90_000 } });
     await connectDb(mongo.getUri('plateplan-test'));
   });
   beforeEach(async () => {

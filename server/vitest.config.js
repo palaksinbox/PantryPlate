@@ -6,5 +6,6 @@ export default defineConfig({
     testTimeout: 20_000,
     // The first run downloads a MongoDB binary, which can take a few minutes.
     hookTimeout: 300_000,
+    fileParallelism: false,
   },
 });
