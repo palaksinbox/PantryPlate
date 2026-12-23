@@ -99,9 +99,6 @@ The tests start their own temporary MongoDB, so they never touch your data. The 
 - Login limits are kept in memory, so they reset when the server restarts.
 - Registering with a used email says so, which reveals that the account exists.
 
-## AI development experience
-
-The day 1 foundation (project setup, accounts, error handling and tests) was written with Claude.
 
 <!-- Describe your Code0 use here: where it helped, where it was wrong, what you checked. -->
 

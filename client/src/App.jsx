@@ -1,7 +1,9 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { Button } from './components/Button.jsx';
 import HomePage from './HomePage.jsx';
+import { TopBar } from './TopBar.jsx';
 import AuthPage from './features/auth/AuthPage.jsx';
+import PantryPage from './features/pantry/PantryPage.jsx';
 import { useAuth } from './features/auth/auth-context.js';
 
 export default function App() {
@@ -29,9 +31,13 @@ export default function App() {
     );
   }
   return (
-    <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <>
+      <TopBar />
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/pantry" element={<PantryPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </>
   );
 }
