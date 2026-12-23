@@ -60,6 +60,30 @@ describe('pantry page', () => {
     )).toBe(true);
   });
 
+  it('submits the default ingredient with its default unit without touching either dropdown', async () => {
+    const entry = {
+      id: 'default-unit-entry',
+      ingredientKey: 'rice',
+      quantity: 500,
+      unit: 'g',
+      expiryDate: null,
+      expiryStatus: 'fine',
+    };
+    const fetch = vi.fn((url, options) => {
+      if (url.endsWith('/ingredients')) return Promise.resolve(catalogResponse());
+      if (url.endsWith('/pantry') && options?.method === 'POST') return Promise.resolve(reply(201, { entry }));
+      return Promise.resolve(reply(200, { entries: [entry] }));
+    });
+    renderPantry(fetch);
+    await userEvent.type(await screen.findByLabelText('Quantity (g)'), '500');
+    await userEvent.click(screen.getByRole('button', { name: 'Add item' }));
+
+    const post = fetch.mock.calls.find(([url, options]) => url.endsWith('/pantry') && options?.method === 'POST');
+    expect(post).toBeDefined();
+    expect(JSON.parse(post[1].body)).toMatchObject({ ingredientKey: 'rice', quantity: 500, unit: 'g' });
+    expect(await screen.findByText('500 g')).toBeTruthy();
+  });
+
   it('shows an error and offers a retry when the API fails', async () => {
     const fetch = vi.fn()
       .mockRejectedValueOnce(new TypeError('Failed to fetch'))

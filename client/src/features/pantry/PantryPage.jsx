@@ -80,7 +80,7 @@ export default function PantryPage() {
     event.preventDefault();
     setBusy(true);
     setError('');
-    const changes = { quantity: Number(quantity), unit, expiryDate: expiryDate || null };
+    const changes = { quantity: Number(quantity), unit: unit || availableUnits[0], expiryDate: expiryDate || null };
     try {
       if (editingId) {
         await editPantryEntry(editingId, changes);
@@ -157,7 +157,7 @@ export default function PantryPage() {
           />
           <label className="pantry-control">
             <span>Input unit</span>
-            <select value={unit} onChange={(event) => setUnit(event.target.value)} required>
+            <select value={unit || availableUnits[0] || ''} onChange={(event) => setUnit(event.target.value)} required>
               {availableUnits.map((option) => <option key={option} value={option}>{option}</option>)}
             </select>
           </label>
