@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Button } from './components/Button.jsx';
 import { FormError } from './components/FormError.jsx';
 import { useAuth } from './features/auth/auth-context.js';
@@ -32,7 +33,7 @@ export default function HomePage() {
         <h1>Hello, {user.name}</h1>
         <section className="empty-state">
           <h2>Your pantry is empty</h2>
-          <p>Adding food is the next feature to be built. Your account is ready for it.</p>
+          <p><Link to="/pantry">Add food to your pantry</Link> and keep track of what you have.</p>
         </section>
       </main>
     </>
