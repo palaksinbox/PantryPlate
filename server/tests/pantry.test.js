@@ -35,7 +35,7 @@ describe('pantry ingredients and entries', () => {
   it('serves the shared catalog with about 40 ingredients', async () => {
     const response = await request(app).get('/api/v1/pantry/ingredients').set('Cookie', cookie);
     expect(response.status).toBe(200);
-    expect(response.body.ingredients).toHaveLength(40);
+    expect(response.body.ingredients).toHaveLength(42);
     expect(response.body.ingredients.every(({ unit }) => ['g', 'ml', 'piece'].includes(unit))).toBe(true);
   });
 
@@ -57,6 +57,32 @@ describe('pantry ingredients and entries', () => {
   it.each([0, 0.0001])('rejects invalid quantities including values that round to zero (%s)', async (quantity) => {
     const response = await addRice({ quantity, unit: quantity ? 'kg' : 'g' });
     expect(response.status).toBe(400);
+  });
+
+  it('keeps half pieces exact, also when they are added together', async () => {
+    const lemons = { ingredientKey: 'lemons', unit: 'piece' };
+    expect((await add({ ...lemons, quantity: 0.5 })).body.entry.quantity).toBe(0.5);
+    const { entry } = (await add({ ...lemons, quantity: 1.5 })).body;
+    expect(entry.quantity).toBe(2);
+
+    const edited = await request(app)
+      .patch(`/api/v1/pantry/${entry.id}`)
+      .set('Cookie', cookie)
+      .send({ quantity: 0.5, unit: 'piece', expiryDate: null });
+    expect(edited.body.entry.quantity).toBe(0.5);
+  });
+
+  it.each([0.3, 2.4])('rejects %s of a piece', async (quantity) => {
+    const response = await add({ ingredientKey: 'eggs', unit: 'piece', quantity });
+    expect(response.status).toBe(400);
+    expect(response.body.error.message).toMatch(/whole or half/);
+    expect(await PantryEntry.countDocuments()).toBe(0);
+  });
+
+  it('counts onions, tomatoes and potatoes in pieces, and includes paneer and ginger', async () => {
+    const response = await request(app).get('/api/v1/pantry/ingredients').set('Cookie', cookie);
+    const units = Object.fromEntries(response.body.ingredients.map(({ key, unit }) => [key, unit]));
+    expect(units).toMatchObject({ onions: 'piece', tomatoes: 'piece', potatoes: 'piece', paneer: 'g', ginger: 'g' });
   });
 
   it('rejects impossible expiry dates', async () => {

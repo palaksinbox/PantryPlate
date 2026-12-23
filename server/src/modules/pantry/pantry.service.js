@@ -24,6 +24,13 @@ function convertQuantity(ingredientKey, quantity, unit) {
   }[ingredient.unit];
   const factor = conversion[unit];
   if (!factor) throw new AppError(400, 'INVALID_UNIT', `Use ${ingredient.unit === 'g' ? 'g or kg' : ingredient.unit === 'ml' ? 'ml or l' : 'piece'} for this ingredient.`);
+  if (ingredient.unit === 'piece') {
+    // Half an onion is a real amount. Rounding it would record stock the user does not have.
+    if (!Number.isInteger(quantity * 2)) {
+      throw new AppError(400, 'INVALID_QUANTITY', 'Count pieces in whole or half numbers, such as 1 or 1.5.');
+    }
+    return quantity;
+  }
   const normalized = Math.round(quantity * factor);
   if (normalized <= 0) throw new AppError(400, 'INVALID_QUANTITY', 'Quantity must be at least one whole canonical unit.');
   return normalized;
@@ -44,11 +51,11 @@ export async function addEntry(userId, { ingredientKey, quantity, unit, expiryDa
     entry = await PantryEntry.findOneAndUpdate(
       key,
       { $inc: { quantity: normalizedQuantity }, $setOnInsert: key },
-      { new: true, upsert: true, setDefaultsOnInsert: true },
+      { returnDocument: 'after', upsert: true, setDefaultsOnInsert: true },
     ).lean();
   } catch (error) {
     if (error.code !== DUPLICATE_KEY) throw error;
-    entry = await PantryEntry.findOneAndUpdate(key, { $inc: { quantity: normalizedQuantity } }, { new: true }).lean();
+    entry = await PantryEntry.findOneAndUpdate(key, { $inc: { quantity: normalizedQuantity } }, { returnDocument: 'after' }).lean();
     if (!entry) throw error;
   }
   return toPublicEntry(entry);
@@ -67,7 +74,7 @@ export async function editEntry(userId, entryId, { quantity, unit, expiryDate })
     const updated = await PantryEntry.findOneAndUpdate(
       { _id: entryId, userId },
       { $set: { quantity: normalizedQuantity, expiryDate: expiryDate ?? null } },
-      { new: true, runValidators: true },
+      { returnDocument: 'after', runValidators: true },
     ).lean();
     if (!updated) throw new AppError(404, 'NOT_FOUND', 'Pantry entry not found.');
     return toPublicEntry(updated);

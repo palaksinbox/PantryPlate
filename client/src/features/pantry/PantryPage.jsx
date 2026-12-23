@@ -110,7 +110,7 @@ export default function PantryPage() {
     }
   }
 
-  if (loading) return <p className="full-page" role="status">Loading your pantry…</p>;
+  if (loading) return <main className="content"><p role="status">Loading your pantry…</p></main>;
   if (error && ingredients.length === 0) {
     return (
       <main className="content">
