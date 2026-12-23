@@ -1,3 +1,6 @@
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import request from 'supertest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app.js';
@@ -38,6 +41,23 @@ describe('errors share one shape', () => {
     const res = await request(app).post(login).send({ email: 'a@example.com', password: 'x' });
     expect(res.status).toBe(500);
     expect(res.text).not.toContain('secret database detail');
+  });
+});
+
+describe('serving the built client', () => {
+  it('returns the app for page addresses but never for the API', async () => {
+    const clientDir = mkdtempSync(path.join(tmpdir(), 'plateplan-'));
+    writeFileSync(path.join(clientDir, 'index.html'), '<title>PlatePlan</title>');
+    const deployed = createApp({ jwtSecret: JWT_SECRET, isProduction: true, clientDir });
+
+    for (const page of ['/', '/planner']) {
+      const res = await request(deployed).get(page);
+      expect(res.status).toBe(200);
+      expect(res.text).toContain('PlatePlan');
+    }
+    const api = await request(deployed).get('/api/v1/nope');
+    expect(api.status).toBe(404);
+    expect(api.body.error.code).toBe('NOT_FOUND');
   });
 });
 

@@ -13,6 +13,7 @@
   "scripts": {
     "setup": "node scripts/setup-env.js",
     "dev": "concurrently -n server,client -c green,yellow \"npm run dev -w server\" \"npm run dev -w client\"",
+    "start": "npm start -w server",
     "lint": "eslint .",
     "test": "npm test -w server && npm test -w client",
     "build": "npm run build -w client",

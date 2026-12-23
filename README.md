@@ -1,8 +1,10 @@
 # PlatePlan
 
-PlatePlan helps students and individuals cook with the food they already have. It tracks pantry stock and expiry dates, ranks recipes by what is available and expiring soon, and turns a weekly plan into a list of only what is missing.
+PlatePlan helps individuals cook with the food they already have. It tracks pantry stock and expiry dates, ranks recipes by what is available and expiring soon, and turns a weekly plan into a list of only what is missing.
 
 **Plan what you eat, use what you have, buy only what's missing.**
+
+For a summary against the evaluation criteria, see the [project description](docs/project-description.md).
 
 ![Week planner](docs/screenshots/planner.png)
 
@@ -117,9 +119,25 @@ The preloaded recipes are added when the server starts. The tests start their ow
 | Port 27017 is already in use | MongoDB is already running, so skip the Docker step |
 | "We can't reach PlatePlan" in the browser | The API stopped. Check the terminal for the reason |
 
+## Deployment
+
+In production, one Node.js service runs the API and serves the built React app. `render.yaml` describes it for [Render](https://render.com), with the database on [MongoDB Atlas](https://www.mongodb.com/atlas).
+
+1. In Atlas, create a free cluster and a database user. Copy the Node.js connection string and add `plateplan` after `.mongodb.net/`.
+2. In Render, choose **New > Blueprint**, connect this repository and paste the connection string as `MONGODB_URI`. The JWT secret is created for you.
+3. The first deploy cannot reach the database yet. In the service, open **Connect > Outbound** and add those address ranges under **Network Access** in Atlas.
+4. Choose **Manual Deploy**. The service is live when `/api/v1/health` returns `{"status":"ok"}`.
+
+| Problem | Fix |
+| --- | --- |
+| `Could not connect to any servers` | Add Render's outbound ranges in Atlas |
+| `bad auth` | Check the user name and password in `MONGODB_URI` |
+| `The client is not built` | Use the build command from `render.yaml` |
+| The first visit is slow | Free services sleep when idle and take about a minute to wake |
+
 ## Testing
 
-`npm run check` runs 64 server tests and 14 client tests. They cover:
+`npm run check` runs 65 server tests and 14 client tests. They cover:
 
 - the whole loop: stock, plan, shopping list, purchase and cooking
 - expired food, split stock, scaling and rounding
@@ -155,6 +173,7 @@ The preloaded recipes are added when the server starts. The tests start their ow
 - There is no undo for bought items or cooked meals.
 - The time zone is fixed to India.
 - There is no password reset or email verification, and login limits reset when the server restarts.
+- Login attempts are limited per account and address. Trying many different accounts from one address is not blocked.
 
 ## AI development experience
 

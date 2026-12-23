@@ -95,6 +95,9 @@ describe('login', () => {
     const res = await post('/login', asha);
     expect(res.status).toBe(429);
     expect(res.body.error.code).toBe('TOO_MANY_ATTEMPTS');
+
+    await post('/register', { ...asha, email: 'bina@example.com' });
+    expect((await post('/login', { ...asha, email: 'bina@example.com' })).status).toBe(200);
   });
 });
 

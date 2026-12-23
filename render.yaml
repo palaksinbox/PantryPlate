@@ -1,0 +1,21 @@
+# One free service that runs the API and serves the built React app.
+services:
+  - type: web
+    name: plateplan
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node server/src/server.js
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22.24.0"
+      - key: MONGOMS_DISABLE_POSTINSTALL # the test database is not needed here
+        value: "1"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGODB_URI # asked for in the Render dashboard, never stored in Git
+        sync: false

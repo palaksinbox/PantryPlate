@@ -1,6 +1,7 @@
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import helmet from 'helmet';
+import path from 'node:path';
 import { isDbHealthy } from './config/db.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 import { requireAuth } from './middleware/require-auth.js';
@@ -11,8 +12,10 @@ import { createRecipeRouter } from './modules/recipes/recipe.routes.js';
 import { createShoppingRouter } from './modules/shopping/shopping.routes.js';
 
 /** Builds the app without starting it, so tests can use it directly. */
-export function createApp({ jwtSecret, isProduction = false }) {
+export function createApp({ jwtSecret, isProduction = false, clientDir }) {
   const app = express();
+  // The host's proxy passes on the visitor's address, which the rate limits need.
+  if (isProduction) app.set('trust proxy', 1);
 
   app.use(helmet());
   app.use(express.json({ limit: '100kb' }));
@@ -30,6 +33,12 @@ export function createApp({ jwtSecret, isProduction = false }) {
   app.use('/api/v1/recipes', auth, createRecipeRouter());
   app.use('/api/v1/meal-plans', auth, createPlannerRouter());
   app.use('/api/v1/shopping-lists', auth, createShoppingRouter());
+
+  if (clientDir) {
+    app.use(express.static(clientDir));
+    // React handles page addresses such as /planner, so a refresh there must return the app.
+    app.get(/^\/(?!api\/)/, (req, res) => res.sendFile(path.join(clientDir, 'index.html')));
+  }
 
   app.use(notFound);
   app.use(errorHandler);
