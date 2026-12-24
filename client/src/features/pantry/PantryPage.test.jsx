@@ -95,4 +95,14 @@ describe('pantry page', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     await waitFor(() => expect(screen.getByText('Your pantry is empty')).toBeTruthy());
   });
+
+  it('moves to the filled-in form when Edit is clicked', async () => {
+    const entry = { id: '1', ingredientKey: 'milk', quantity: 500, unit: 'ml', expiryDate: null, expiryStatus: 'fine' };
+    renderPantry(vi.fn(async (url) => (url.endsWith('/ingredients') ? catalogResponse() : reply(200, { entries: [entry] }))));
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Milk' }));
+
+    expect(document.activeElement).toBe(screen.getByLabelText('Quantity (ml)'));
+    expect(document.activeElement.value).toBe('500');
+  });
+
 });
