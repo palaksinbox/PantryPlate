@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/Button.jsx';
 import { Field } from '../../components/Field.jsx';
 import { FormError } from '../../components/FormError.jsx';
@@ -31,6 +31,7 @@ export default function PantryPage() {
   const [quantity, setQuantity] = useState('');
   const [unit, setUnit] = useState('');
   const [expiryDate, setExpiryDate] = useState('');
+  const formPanel= useRef(null);
 
   const selectedIngredient = ingredients.find((ingredient) => ingredient.key === ingredientKey);
   const availableUnits = selectedIngredient ? unitsFor(selectedIngredient.unit) : [];
@@ -76,6 +77,9 @@ export default function PantryPage() {
     setUnit(entry.unit);
     setExpiryDate(entry.expiryDate ?? '');
     setError('');
+        // The form is at the top of the page. Without this, Edit seems to do nothing in a long list.
+    formPanel.current.scrollIntoView?.({ block: 'start' });
+    formPanel.current.querySelector('input[type="number"]').focus({ preventScroll: true });
   }
 
   async function handleSubmit(event) {
@@ -133,7 +137,7 @@ export default function PantryPage() {
     <main className="content pantry-page">
       <h1>Your pantry</h1>
       <FormError message={error} />
-      <section className="pantry-form-panel" aria-labelledby="pantry-form-title">
+      <section ref={formPanel} className="pantry-form-panel" aria-labelledby="pantry-form-title">
         <h2 id="pantry-form-title">{editingId ? 'Edit pantry item' : 'Add to your pantry'}</h2>
         <form className="pantry-form" onSubmit={handleSubmit}>
           {!editingId && (
